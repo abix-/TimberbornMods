@@ -678,7 +678,7 @@ Each building includes all applicable fields (absent fields mean the component d
 
 | Field | Type | Description |
 |-------|------|-------------|
-| id | int | Unity instance ID (ephemeral per session) |
+| id | int | Numeric ID (ephemeral per session) |
 | name | string | Faction-qualified building name (for example `FarmHouse.IronTeeth`) |
 | x, y, z | int | Origin coordinates |
 | orientation | string | `"south"`, `"west"`, `"north"`, or `"east"` |
@@ -2051,7 +2051,7 @@ timberbot.py clear_tasks      # remove done tasks
 
 ### IDs and Names
 
-- **Building IDs** are Unity `GameObject.GetInstanceID()`. ephemeral, change every game session. Get current IDs from `GET /api/buildings`.
+- **Building IDs** are numeric IDs assigned by the mod. ephemeral, change every game session. Get current IDs from `GET /api/buildings`.
 - **Prefab names** come from `GET /api/prefabs`. Include faction suffix (e.g. `"LumberjackFlag.IronTeeth"`).
 - **Good names** match Timberborn internal names: `Water`, `Log`, `Plank`, `Berries`, `Bread`, etc.
 - **Building names** in responses are cleaned: `(Clone)`, `.IronTeeth`, `.Folktails` suffixes removed.

@@ -99,6 +99,7 @@ namespace Timberbot
             WebhookMgr.ValidateUrls = _webhookValidateUrls;
             TimberbotLog.Info($"v0.7.2 port={_httpPort} debug={_debugEnabled} webhooks={_webhooksEnabled} batchMs={_webhookBatchSeconds * 1000:F0} listen={_listenAddress} agentAllowlist={_agentAllowlistEnabled} webhookValidate={_webhookValidateUrls} maxBody={_maxBodyBytes}");
             Registry.WebhookMgr = WebhookMgr;  // registry pushes webhook events on entity lifecycle
+            WebhookMgr.Registry = Registry;  // webhook payloads need the registry's public entity IDs
             DebugTool.Service = this;         // debug needs Service reference for endpoint benchmarks
             _eventBus.Register(this);
             WebhookMgr.Register();            // subscribe to 68 game events

@@ -1723,7 +1723,7 @@ namespace Timberbot
             s.Overburdened = t.Carrier != null && t.Carrier.IsMovementSlowed ? 1 : 0;
             if (t.Carrier != null && t.Carrier.IsCarrying)
             {
-                var ga = t.Carrier.CarriedGoods;
+                var ga = t.Carrier.CarriedGood.GoodAmount;
                 s.IsCarrying = 1;
                 s.CarryingGood = ga.GoodId;
                 s.CarryAmount = ga.Amount;

@@ -1,3 +1,8 @@
+## Timberborn 1.1
+
+- [breaking] requires Timberborn 1.1, which changed the game APIs for placing buildings and for carried goods
+- [breaking] entity `id` values are assigned by the mod instead of Unity instance ids. still ephemeral per session
+
 ## Error messages
 
 Every API error response is now rich and actionable. The AI gets enough context to correct the next call without guessing.

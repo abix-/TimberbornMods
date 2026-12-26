@@ -190,7 +190,7 @@ It owns:
 Identity model:
 
 - canonical internal key: Timberborn `EntityComponent.EntityId` (`Guid`)
-- public API key: numeric `id` (Unity `GameObject.GetInstanceID()`)
+- public API key: numeric `id` (assigned by `TimberbotEntityRegistry`, valid per session)
 - mapping: `int <-> Guid` in both directions
 
 The public API uses short numeric IDs for human usability. The registry translates to GUIDs internally.
@@ -277,7 +277,7 @@ The read contract:
 
 ### Public ID
 
-- numeric `id` (Unity `GameObject.GetInstanceID()`)
+- numeric `id` (assigned by `TimberbotEntityRegistry`, valid per session)
 - exposed in GET payloads, accepted by write endpoints
 - easy for humans and scripts to type
 

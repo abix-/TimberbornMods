@@ -35,6 +35,10 @@ namespace Timberbot
         public int MaxPendingEvents = 1000;
         public bool ValidateUrls = true;
 
+        // Translates game entities to the numeric IDs used in event payloads.
+        // TimberbotService sets it before Register(), so event handlers can rely on it.
+        public TimberbotEntityRegistry Registry;
+
         private class WebhookRegistration
         {
             public readonly object Sync = new object();
@@ -390,7 +394,7 @@ namespace Timberbot
         [OnEvent] public void OnNightStart(Timberborn.TimeSystem.NighttimeStartEvent e) { if (_webhooks.Count > 0) PushEvent("night.start", DataInt("day", _dayNightCycle.DayNumber)); }
 
         // buildings
-        [OnEvent] public void OnBuildingFinished(EnteredFinishedStateEvent e) { try { var go = e.BlockObject?.GetComponent<EntityComponent>()?.GameObject; PushEvent("building.finished", DataEntity(go?.GetInstanceID() ?? 0, go != null ? CanonicalName(go.name) : "")); } catch (Exception _ex) { TimberbotLog.Error("webhook.building_finished", _ex); } }
+        [OnEvent] public void OnBuildingFinished(EnteredFinishedStateEvent e) { try { var ec = e.BlockObject?.GetComponent<EntityComponent>(); var go = ec?.GameObject; PushEvent("building.finished", DataEntity(Registry.GetLegacyId(ec), go != null ? CanonicalName(go.name) : "")); } catch (Exception _ex) { TimberbotLog.Error("webhook.building_finished", _ex); } }
         [OnEvent] public void OnDistrictChanged(Timberborn.GameDistricts.DistrictCenterRegistryChangedEvent e) => PushEvent("district.changed");
 
         // population

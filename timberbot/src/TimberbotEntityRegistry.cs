@@ -17,8 +17,8 @@ namespace Timberbot
     // -------------------
     // Timberborn internally identifies entities by GUID (EntityComponent.EntityId).
     // But GUIDs are terrible for humans typing API calls ("set_workers id:abc123-...").
-    // So the public API uses short numeric IDs (Unity's GameObject.GetInstanceID()),
-    // and this class translates between them.
+    // So the public API uses short numeric IDs, assigned here on first sight and valid
+    // for the current game session, and this class translates between them.
     //
     // Also holds shared constants (faction suffix, species lists, priority names)
     // and the EventBus lifecycle hooks that keep ReadV2's tracked refs in sync.
@@ -30,6 +30,13 @@ namespace Timberbot
         private readonly IGoodService _goodService;
         private readonly Dictionary<int, Guid> _legacyToEntityId = new Dictionary<int, Guid>();
         private readonly Dictionary<Guid, int> _entityIdToLegacy = new Dictionary<Guid, int>();
+
+        // Next public ID to assign. API clients may still hold IDs from before a save was loaded. Such an ID must
+        // lead to "not_found" and never to another building, which the client might then demolish by mistake.
+        // The counter is static so that it keeps counting when another save is loaded, and starts at a random
+        // number so that IDs from before a game restart are very unlikely to be assigned again.
+        // It never yields 0, which means "no entity".
+        private static int _nextLegacyId = new System.Random().Next(1, 100_000_000);
 
         public TimberbotWebhook WebhookMgr;
 
@@ -107,44 +114,31 @@ namespace Timberbot
             return legacyId != 0;
         }
 
+        // Returns the public numeric ID of an entity and assigns the next free one if it has none yet.
+        // Returns 0, which is never a valid ID, when there is no usable entity.
         public int GetLegacyId(EntityComponent ec)
         {
             if (ec == null || ec.GameObject == null)
                 return 0;
 
-            int legacyId = ec.GameObject.GetInstanceID();
             var entityId = ec.EntityId;
-            if (legacyId != 0 && entityId != Guid.Empty)
-            {
-                _legacyToEntityId[legacyId] = entityId;
-                _entityIdToLegacy[entityId] = legacyId;
-            }
+            if (entityId == Guid.Empty)
+                return 0;
+
+            if (_entityIdToLegacy.TryGetValue(entityId, out var legacyId))
+                return legacyId;
+
+            legacyId = _nextLegacyId++;
+            _legacyToEntityId[legacyId] = entityId;
+            _entityIdToLegacy[entityId] = legacyId;
             return legacyId;
         }
 
         public void BuildAllIndexes()
         {
-            _legacyToEntityId.Clear();
-            _entityIdToLegacy.Clear();
+            // Entities that already have an ID keep it, so IDs held by API clients stay valid.
             foreach (var ec in _entityRegistry.Entities)
-                IndexEntity(ec);
-        }
-
-        private void IndexEntity(EntityComponent ec)
-        {
-            if (ec == null || ec.GameObject == null)
-                return;
-
-            var entityId = ec.EntityId;
-            if (entityId == Guid.Empty)
-                return;
-
-            int legacyId = ec.GameObject.GetInstanceID();
-            if (legacyId == 0)
-                return;
-
-            _legacyToEntityId[legacyId] = entityId;
-            _entityIdToLegacy[entityId] = legacyId;
+                GetLegacyId(ec);
         }
 
         private void RemoveEntity(EntityComponent ec)
@@ -157,17 +151,13 @@ namespace Timberbot
             {
                 _entityIdToLegacy.Remove(entityId);
                 _legacyToEntityId.Remove(legacyId);
-                return;
             }
-
-            if (ec.GameObject != null)
-                _legacyToEntityId.Remove(ec.GameObject.GetInstanceID());
         }
 
         [OnEvent]
         public void OnEntityInitialized(EntityInitializedEvent e)
         {
-            IndexEntity(e.Entity);
+            GetLegacyId(e.Entity);
 
             if (WebhookMgr == null || WebhookMgr.Count <= 0)
                 return;

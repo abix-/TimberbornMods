@@ -2223,13 +2223,16 @@ namespace Timberbot
             var placer = _blockObjectPlacerService.GetMatchingPlacer(blockObjectSpec);
             int placedId = 0;
             string placedName = "";
-            placer.Place(blockObjectSpec, placement, (entity) =>
+            // Place() creates the building in the game world but returns nothing. The API response needs the ID and
+            // name of the new building, so we choose its GUID ourselves and look the building up by it afterwards.
+            var entityGuid = System.Guid.NewGuid();
+            placer.Place(new EntitySetup.Builder(blockObjectSpec.Blueprint).SetId(entityGuid), placement);
+            var ec = _cache.FindEntity(entityGuid);
+            if (ec != null)
             {
-                var ec = entity.GetComponent<EntityComponent>();
-                if (ec != null)
-                    placedId = _cache.GetLegacyId(ec);
-                placedName = TimberbotEntityRegistry.CanonicalName(entity.GameObject.name);
-            });
+                placedId = _cache.GetLegacyId(ec);
+                placedName = TimberbotEntityRegistry.CanonicalName(ec.GameObject.name);
+            }
 
             if (placedId == 0)
                 return new PlaceBuildingResult { Error = "operation_failed: placer returned no entity, the game rejected the placement for an unknown reason", X = x, Y = y, Z = z, Prefab = prefabName };
