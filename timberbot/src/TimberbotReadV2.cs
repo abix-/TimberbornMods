@@ -1743,7 +1743,7 @@ namespace Timberbot
                 foreach (var ns in t.NeedMgr.GetNeeds())
                 {
                     var need = t.NeedMgr.GetNeed(ns.Id);
-                    if (need.IsCritical)
+                    if (need.IsInCriticalState)
                         s.Critical = s.Critical.Length > 0 ? s.Critical + "+" + ns.Id : ns.Id;
                     else if (!need.IsFavorable && need.IsActive)
                         s.Unmet = s.Unmet.Length > 0 ? s.Unmet + "+" + ns.Id : ns.Id;
@@ -1767,7 +1767,7 @@ namespace Timberbot
                     Points = (float)Math.Round(need.Points, 2),
                     Wellbeing = t.NeedMgr.GetNeedWellbeing(ns.Id),
                     Favorable = need.IsFavorable ? 1 : 0,
-                    Critical = need.IsCritical ? 1 : 0,
+                    Critical = need.IsInCriticalState ? 1 : 0,
                     Active = need.IsActive ? 1 : 0,
                     Group = ns.NeedGroupId ?? ""
                 });

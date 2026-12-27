@@ -34,6 +34,10 @@ Every API error response is now rich and actionable. The AI gets enough context 
 - [fix] `SingleGoodAllower` now uses `Allow()` / `Disallow()` instead of direct property set, so the UI updates correctly
 - [breaking] `/api/stockpile/good` and `/api/stockpile/capacity` removed, replaced by `/api/building/storage`
 
+## Read endpoints
+
+- [fix] beavers: `critical` lists only needs that are in a critical state right now. it listed every need that can become critical. such needs now show up in `unmet` while they are unsatisfied but not yet critical
+
 ## Write endpoint fixes
 
 - [fix] `Workplace.SetDesiredWorkers()` used instead of direct property set, fires `DesiredWorkersChanged` event and handles overstaffing
