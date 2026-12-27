@@ -1,3 +1,4 @@
+using System.Globalization;
 using Xunit;
 using Timberbot;
 
@@ -211,6 +212,30 @@ namespace Timberbot.Tests
             // string implements IConvertible
             Assert.True(TimberbotPure.TryGetNumeric("3.14", out var n));
             Assert.Equal(3.14, n, 2);
+        }
+
+        // The API writes numbers with a decimal point. Under a culture with a decimal comma "3.14" would
+        // silently read as 314. The game runs with a decimal point, so this mainly shows in `dotnet test`.
+        [Fact]
+        public void String_Number_Uses_Decimal_Point_When_System_Culture_Uses_Comma()
+        {
+            var originalCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                // Given
+                CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+
+                // When
+                var converted = TimberbotPure.TryGetNumeric("3.14", out var n);
+
+                // Then
+                Assert.True(converted);
+                Assert.Equal(3.14, n, 2);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
         }
     }
 

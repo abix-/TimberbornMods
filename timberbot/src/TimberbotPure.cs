@@ -151,7 +151,8 @@ namespace Timberbot
             try
             {
                 if (value is bool b) { numeric = b ? 1 : 0; return true; }
-                if (value is IConvertible) { numeric = Convert.ToDouble(value); return true; }
+                // API numbers use a decimal point, regardless of the system culture.
+                if (value is IConvertible) { numeric = Convert.ToDouble(value, CultureInfo.InvariantCulture); return true; }
             }
             catch { }
             return false;
