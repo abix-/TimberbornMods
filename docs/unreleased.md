@@ -50,6 +50,11 @@ Every API error response is now rich and actionable. The AI gets enough context 
 - [fix] model and effort defaults extracted to named constants (`DefaultClaudeModel`, `DefaultCodexModel`, etc.) instead of scattered string literals
 - [fix] switching binary (claude/codex) auto-selects the correct default model and effort
 
+## Trees and paths
+
+- [feature] trees report `yield`, the goods left to cut, and `overridable`, whether the game lets something be placed over them
+- [fix] `place_path` runs through stumps and whatever else can be built over, instead of around it
+
 ## Testing
 
 - [new] 141 xUnit unit tests for `TimberbotJw` (serialization, commas, nesting, reuse) and `TimberbotPure` (orientation, name cleanup, assertions, normalization, quoting)

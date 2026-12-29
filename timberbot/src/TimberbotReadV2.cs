@@ -1794,6 +1794,10 @@ namespace Timberbot
             s.Alive = t.Living != null && !t.Living.IsDead ? 1 : 0;
             s.Grown = t.Growable != null && t.Growable.IsGrown ? 1 : 0;
             s.Growth = t.Growable != null ? t.Growable.GrowthProgress : 0f;
+            // What is left to cut: a standing dead tree still holds its wood.
+            // The game's own rule for placing over it: stumps and trees that died young, among others.
+            s.Overridable = t.BlockObject != null && t.BlockObject.Overridable ? 1 : 0;
+            s.Yield = t.Cuttable != null && t.Cuttable.Yielder != null ? t.Cuttable.Yielder.Yield.Amount : 0;
         }
 
         private DistrictCapture[] CaptureDistrictSnapshots()
@@ -2339,6 +2343,8 @@ namespace Timberbot
             public int X, Y, Z;
             public int Marked, Alive, Grown;
             public float Growth;
+            public int Yield;
+            public int Overridable;
         }
 
         internal sealed class NoDetail { }
@@ -2931,7 +2937,19 @@ namespace Timberbot
             public int GetY(NaturalResourceDefinition def, NaturalResourceState state) => state.Y;
             public bool IncludeRow(NaturalResourceDefinition def, NaturalResourceState state) => def.IsTree != 0;
             public void WriteRow(TimberbotJw jw, string format, bool fullDetail, NaturalResourceDefinition d, NaturalResourceState s, NoDetail detail)
-                => WriteNaturalRow(jw, d, s);
+            {
+                jw.OpenObj()
+                    .Prop("id", d.Id)
+                    .Prop("name", d.Name)
+                    .Prop("x", s.X).Prop("y", s.Y).Prop("z", s.Z)
+                    .Prop("marked", s.Marked)
+                    .Prop("alive", s.Alive)
+                    .Prop("grown", s.Grown)
+                    .Prop("growth", s.Growth)
+                    .Prop("yield", s.Yield)
+                    .Prop("overridable", s.Overridable)
+                    .CloseObj();
+            }
         }
 
         private sealed class CropCollectionSchema : ICollectionSchema<NaturalResourceDefinition, NaturalResourceState, NoDetail>

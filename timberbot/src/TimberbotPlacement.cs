@@ -471,6 +471,8 @@ namespace Timberbot
             {
                 var nr = naturalSnapshot.States[i];
                 if (nr.X < minX || nr.X > maxX || nr.Y < minY || nr.Y > maxY) continue;
+                // What the game lets a path be placed over, such as a stump, is no obstacle.
+                if (nr.Overridable != 0) continue;
                 data.NaturalTiles.Add((nr.X, nr.Y));
             }
 

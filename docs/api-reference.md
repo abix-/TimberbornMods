@@ -763,14 +763,16 @@ Supports server-side pagination (`?limit=10`) and filtering (`?name=Pine`). See 
 | id | int | Instance ID |
 | name | string | Tree species name |
 | x, y, z | int | Coordinates |
-| alive | bool | Not a dead stump |
+| alive | bool | Still living; a dead tree may still stand, see `overridable` and `yield` |
 | marked | bool | Marked for cutting |
 | grown | bool | Fully grown |
 | growth | float | Growth progress (0.0-1.0) |
+| yield | int | Goods left to cut. 0 while a living tree grows |
+| overridable | bool | The game lets a building or path be placed over it, as over a stump |
 
 ```json
 [
-  {"id": 45600, "name": "Pine", "x": 115, "y": 140, "z": 2, "alive": true, "marked": false, "grown": true, "growth": 1.0}
+  {"id": 45600, "name": "Pine", "x": 115, "y": 140, "z": 2, "alive": true, "marked": false, "grown": true, "growth": 1.0, "yield": 2, "overridable": false}
 ]
 ```
 
@@ -784,7 +786,15 @@ All crops (Kohlrabi, Soybean, Corn, etc) with growth status.
 
 #### Response
 
-Same fields as `/api/trees`. Filters to crop species only.
+| Field | Type | Description |
+|-------|------|-------------|
+| id | int | Instance ID |
+| name | string | Crop species name |
+| x, y, z | int | Coordinates |
+| alive | bool | Still living |
+| marked | bool | Marked for cutting |
+| grown | bool | Fully grown |
+| growth | float | Growth progress (0.0-1.0) |
 
 ```json
 [
@@ -1024,7 +1034,7 @@ Terrain, water, occupants, and contamination for a rectangular region.
 | tiles[].occupants | array/string | (optional) json: `[{name, z}, ...]` array. toon: flat string `"Path:2/Stairs:3"` |
 | tiles[].entrance | bool | (optional) Is an entrance tile |
 | tiles[].seedling | bool | (optional) Has a seedling |
-| tiles[].dead | bool | (optional) Dead tree stump (buildable) |
+| tiles[].dead | bool | (optional) Dead natural resource. For trees, check `overridable` in `/api/trees` before building. |
 | tiles[].contaminated | bool | (optional) Soil contamination |
 | tiles[].moist | bool | (optional) Irrigated soil |
 

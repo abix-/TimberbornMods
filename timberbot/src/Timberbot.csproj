@@ -198,6 +198,10 @@
       <Private>false</Private>
       <HintPath>$(GameManagedDir)\Timberborn.Growing.dll</HintPath>
     </Reference>
+    <Reference Include="Timberborn.Yielding" Publicize="true">
+      <Private>false</Private>
+      <HintPath>$(GameManagedDir)\Timberborn.Yielding.dll</HintPath>
+    </Reference>
     <Reference Include="Timberborn.Cutting" Publicize="true">
       <Private>false</Private>
       <HintPath>$(GameManagedDir)\Timberborn.Cutting.dll</HintPath>

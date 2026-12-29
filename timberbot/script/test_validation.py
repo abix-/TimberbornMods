@@ -509,8 +509,6 @@ class TestRunner:
         specs = self._doc_contract_specs()
         for spec in specs:
             fields = contracts.get(spec["path"])
-            if spec["path"] == "/api/crops" and not fields:
-                fields = contracts.get("/api/trees")
             if not fields:
                 self.skip(f"docs contract {spec['label']}", f"no docs table for {spec['path']}")
                 continue
