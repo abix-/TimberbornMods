@@ -25,6 +25,10 @@ Every API error response is now rich and actionable. The AI gets enough context 
 - [fix] unknown CLI parameters now show the bad param, valid params, and full usage line
 - [fix] toon error output shows the full response dict instead of just the error string
 
+## Listings
+
+- [fix] after a birth, death, build or demolition, lists could return one object's name and id with another's values
+
 ## Storage
 
 - [feature] `POST /api/building/storage` endpoint for piles, warehouses, and tanks

@@ -19,6 +19,7 @@
   <ItemGroup>
     <Compile Include="..\src\TimberbotJw.cs" Link="Shared\TimberbotJw.cs" />
     <Compile Include="..\src\TimberbotPure.cs" Link="Shared\TimberbotPure.cs" />
+    <Compile Include="..\src\TimberbotReadV2.ProjectionSnapshot.cs" Link="Shared\TimberbotReadV2.ProjectionSnapshot.cs" />
   </ItemGroup>
 
   <!-- Stub out the Newtonsoft dependency used by TimberbotJw.Prop(string, object) -->
