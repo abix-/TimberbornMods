@@ -76,22 +76,15 @@ namespace Timberbot
         {
             AutoSep();
             if (v < 0) { _sb.Append('-'); v = -v; }
-            int whole = (int)v;
-            _sb.Append(whole);
+            // Round the whole number of tenths or hundredths, not the fraction alone: a fraction that rounds up
+            // to one must carry into the integer part, or 8.998 is written as 8.100.
+            int scale = fmt == "F1" ? 10 : 100;
+            long scaled = (long)((double)v * scale + 0.5);
+            _sb.Append(scaled / scale);
             _sb.Append('.');
-            float frac = v - whole;
-            if (fmt == "F1")
-            {
-                // one decimal place: 3.7
-                _sb.Append((int)(frac * 10 + 0.5f));
-            }
-            else // F2 default
-            {
-                // two decimal places: 3.14 (pad with leading zero if needed: 3.05)
-                int d = (int)(frac * 100 + 0.5f);
-                if (d < 10) _sb.Append('0');
-                _sb.Append(d);
-            }
+            long frac = scaled % scale;
+            if (scale == 100 && frac < 10) _sb.Append('0');
+            _sb.Append(frac);
             _hasValue[_depth] = true;
             return this;
         }

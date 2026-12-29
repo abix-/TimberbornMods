@@ -83,6 +83,14 @@ namespace Timberbot.Tests
         public void Float_Negative_NearZero() =>
             Assert.Equal("[-0.30]", _jw.Reset().OpenArr().Float(-0.3f).CloseArr().ToString());
 
+        [Theory]
+        [InlineData(8.998f, "F2", "[9.00]")]
+        [InlineData(8.96f, "F1", "[9.0]")]
+        [InlineData(-0.999f, "F2", "[-1.00]")]
+        [InlineData(0.004f, "F2", "[0.00]")]
+        public void Float_RoundingCarriesIntoTheIntegerPart(float value, string format, string expected) =>
+            Assert.Equal(expected, _jw.Reset().OpenArr().Float(value, format).CloseArr().ToString());
+
         // --- Structure ---
 
         [Fact]

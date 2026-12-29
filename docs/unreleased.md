@@ -41,6 +41,10 @@ Every API error response is now rich and actionable. The AI gets enough context 
 - [fix] `set_workers` minimum clamped to 1 (was 0), matching player UI behavior
 - [breaking] `set_capacity` removed, player cannot change stockpile capacity
 
+## Numbers
+
+- [fix] decimals just below a whole number were written wrongly in every endpoint: 8.998 as `8.100` (`8.10` with one decimal)
+
 ## Agent
 
 - [removed] shipped Claude Code hooks (`pretool-bash.py`, `session-start.py`) deleted. they blocked parallel tool calls and are no longer needed
