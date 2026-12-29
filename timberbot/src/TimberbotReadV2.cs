@@ -181,7 +181,7 @@ namespace Timberbot
         private readonly Dictionary<string, int> _roleCounts = new Dictionary<string, int>();
         private readonly Dictionary<string, int[]> _districtStats = new Dictionary<string, int[]>();
         private readonly Dictionary<string, int> _alertCounts = new Dictionary<string, int>();
-        private readonly Dictionary<string, (int x, int y, int z, string orientation, int entranceX, int entranceY)> _districtDCs = new Dictionary<string, (int, int, int, string, int, int)>();
+        private readonly Dictionary<string, (int x, int y, int z, string orientation, int hasEntrance, int entranceX, int entranceY)> _districtDCs = new Dictionary<string, (int, int, int, string, int, int, int)>();
         private readonly Dictionary<string, string> _needToGroup = new Dictionary<string, string>();
         private readonly Dictionary<string, float> _groupMaxPerBeaver = new Dictionary<string, float>();
         private readonly Dictionary<string, float> _wbGroupTotals = new Dictionary<string, float>();
@@ -633,12 +633,8 @@ namespace Timberbot
                 if (d.Name != null && d.Name.Contains("DistrictCenter"))
                 {
                     var dcOri = d.Orientation ?? "south";
-                    int eX = d.X + 1, eY = d.Y + 1;
-                    if (dcOri == "south") { eX = d.X + 1; eY = d.Y - 1; }
-                    else if (dcOri == "north") { eX = d.X + 1; eY = d.Y + 3; }
-                    else if (dcOri == "east") { eX = d.X + 3; eY = d.Y + 1; }
-                    else if (dcOri == "west") { eX = d.X - 1; eY = d.Y + 1; }
-                    districtDCs[dname] = (d.X, d.Y, d.Z, dcOri, eX, eY);
+                    // From the game, not from x/y: those are the rotated origin, not the lowest corner.
+                    districtDCs[dname] = (d.X, d.Y, d.Z, dcOri, d.HasEntrance, d.AccessX, d.AccessY);
                     if (!foundDC) { foundDC = true; dcX = d.X; dcY = d.Y; dcZ = d.Z; }
                 }
                 string name = d.Name ?? "";
@@ -726,7 +722,13 @@ namespace Timberbot
                     float dAvgWb = dwb != null && dwb[1] > 0 ? dwb[0] / dwb[1] : 0;
                     jj.Obj("wellbeing").Prop("average", (float)Math.Round(dAvgWb, 1), "F1").Prop("miserable", (int)(dwb != null ? dwb[2] : 0)).Prop("critical", (int)(dwb != null ? dwb[3] : 0)).CloseObj();
                     if (districtDCs.TryGetValue(dc.Name, out var ddc))
-                        jj.Obj("dc").Prop("x", ddc.x).Prop("y", ddc.y).Prop("z", ddc.z).Prop("orientation", ddc.orientation).Prop("entranceX", ddc.entranceX).Prop("entranceY", ddc.entranceY).CloseObj();
+                    {
+                        jj.Obj("dc").Prop("x", ddc.x).Prop("y", ddc.y).Prop("z", ddc.z).Prop("orientation", ddc.orientation);
+                        // Left out if the game would not tell: (0,0) would send a path to the map's corner.
+                        if (ddc.hasEntrance != 0)
+                            jj.Prop("entranceX", ddc.entranceX).Prop("entranceY", ddc.entranceY);
+                        jj.CloseObj();
+                    }
                     jj.CloseObj();
                 }
                 jj.CloseArr();
@@ -1992,9 +1994,13 @@ namespace Timberbot
                     try
                     {
                         var ent = bo.PositionedEntrance.DoorstepCoordinates;
+                        var access = bo.PositionedEntrance.Coordinates;
                         def.HasEntrance = 1;
                         def.EntranceX = ent.x;
                         def.EntranceY = ent.y;
+                        def.AccessX = access.x;
+                        def.AccessY = access.y;
+                        def.AccessZ = access.z;
                     }
                     catch (Exception ex) { TimberbotLog.Error("readv2.entrance", ex); }
                 }
@@ -2259,6 +2265,8 @@ namespace Timberbot
             public (int x, int y, int z)[] OccupiedTiles;
             public int HasEntrance;
             public int EntranceX, EntranceY;
+            // The tile outside the door, where a path has to go. EntranceX/Y is the building's own tile at the door.
+            public int AccessX, AccessY, AccessZ;
         }
 
         internal sealed class BuildingState
@@ -2804,6 +2812,12 @@ namespace Timberbot
                     return;
                 }
 
+                // Where a path has to go, as placement/find names it; buildings without a door have none.
+                // Toon prints a list as a table only if every row has the same keys, else several times longer.
+                if (d.HasEntrance != 0)
+                    jw.Prop("entranceX", d.AccessX).Prop("entranceY", d.AccessY).Prop("entranceZ", d.AccessZ);
+                else if (format == "toon")
+                    jw.Prop("entranceX", "").Prop("entranceY", "").Prop("entranceZ", "");
                 jw.Prop("constructionPriority", s.ConstructionPriority ?? "")
                     .Prop("pausable", s.Pausable)
                     .Prop("workplacePriority", s.WorkplacePriorityStr ?? "")

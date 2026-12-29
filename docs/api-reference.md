@@ -720,7 +720,7 @@ Each building includes all applicable fields (absent fields mean the component d
 | currentRecipe | string | Active recipe ID (empty if none) |
 | needsNutrients | bool | Breeding pod needs food delivered |
 | nutrients | int | Breeding pod nutrient count |
-| entranceX, entranceY, entranceZ | int | Entrance block on the building |
+| entranceX, entranceY, entranceZ | int | Full detail only: the tile outside the door, where a path has to go; without a door absent (empty in toon) |
 
 ```json
 [

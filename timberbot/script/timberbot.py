@@ -772,7 +772,8 @@ class Timberbot:
                     cd["wellbeing"] = f'{wb.get("average",0)}/77 miserable:{wb.get("miserable",0)} critical:{wb.get("critical",0)}'
                     dc = d.get("dc", {})
                     if dc:
-                        cd["dc"] = f'{dc["x"]},{dc["y"]},z{dc.get("z",0)} {dc.get("orientation","")} entrance:{dc.get("entranceX",0)},{dc.get("entranceY",0)}'
+                        entrance = f' entrance:{dc["entranceX"]},{dc["entranceY"]}' if "entranceX" in dc else ""
+                        cd["dc"] = f'{dc["x"]},{dc["y"]},z{dc.get("z",0)} {dc.get("orientation","")}{entrance}'
                     compact_districts.append(cd)
                 s["districts"] = compact_districts
             # flatten tree/crop species into CSV

@@ -56,6 +56,11 @@ Every API error response is now rich and actionable. The AI gets enough context 
 - [new] `timberbot/test/` project (net8.0, xUnit) shares source files with the main project, no Unity deps required
 - [internal] extracted pure static helpers from 5 Unity-dependent files into `TimberbotPure.cs`
 
+## Entrances
+
+- [fix] `summary`: the district center entrance is the one the game uses, also for a turned center
+- [fix] buildings (`detail:full`): `entranceX/Y/Z`, documented but never sent, is now the tile outside the door
+
 ## Docs
 
 - [docs] "Timberbot AI" pages renamed to "Timberbot Guide"
